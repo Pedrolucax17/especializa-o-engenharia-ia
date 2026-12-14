@@ -19,8 +19,15 @@ documents = [
     "Mais do que encontrar padrões, o machine learning ajuda a tomar decisões baseadas em evidências.",
 ]
 
-model = SentenceTransformer("all-MiniLM-L6-v2")
-client = Groq()
 
-doc_embeddings = model.encode(documents)
-print(doc_embeddings)
+#Exemplo de similaridade
+v1 = np.array([1, 2, 3])
+v2 = np.array([4,5,6])
+
+dot_product = np.dot(v1, v2) #É similar: 1*4, 2*5, 3*6 = 32
+print(dot_product)
+
+norm_euclidian = np.linalg.norm(v1) * np.linalg.norm(v2) #Raiz de 1^2 + 2^2 + 3^2 * 4^2 + 5^2 + 6^2
+
+similaridade = dot_product / norm_euclidian
+print(similaridade)
