@@ -19,15 +19,63 @@ documents = [
     "Mais do que encontrar padrões, o machine learning ajuda a tomar decisões baseadas em evidências.",
 ]
 
+model = SentenceTransformer("all-MiniLM-L6-v2")
+client = Groq()
+
+doc_embeddings = model.encode(documents)
+
 
 #Exemplo de similaridade
-v1 = np.array([1, 2, 3])
-v2 = np.array([4,5,6])
+#v1 = np.array([1, 2, 3])
+#v2 = np.array([4,5,6])
 
-dot_product = np.dot(v1, v2) #É similar: 1*4, 2*5, 3*6 = 32
-print(dot_product)
+#dot_product = np.dot(v1, v2) #É similar: 1*4, 2*5, 3*6 = 32
+#print(dot_product)
 
-norm_euclidian = np.linalg.norm(v1) * np.linalg.norm(v2) #Raiz de 1^2 + 2^2 + 3^2 * 4^2 + 5^2 + 6^2
+#norm_euclidian = np.linalg.norm(v1) * np.linalg.norm(v2) #Raiz de 1^2 + 2^2 + 3^2 * 4^2 + 5^2 + 6^2
 
-similaridade = dot_product / norm_euclidian
-print(similaridade)
+#similaridade = dot_product / norm_euclidian
+#print(similaridade)
+
+def cosine_similarity(a, b):
+    return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+
+def retrieve(query, top_k=3):
+    query_emb = model.encode([query])[0]
+    
+    similarities=[]
+    for i, doc_emb in enumerate(doc_embeddings):
+        sim = cosine_similarity(query_emb, doc_emb)
+        similarities.append((i,sim))
+        
+    similarities.sort(key=lambda x: x[1], reverse=True)
+    
+    return [(documents[i], sim) for i, sim in similarities[:top_k]]
+
+def generate_answer(query, retrieve_docs):
+    context = "\n".join([doc for doc, _ in retrieve_docs])
+    
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-20b",
+        messages=[
+            {
+                "role": "system",
+                "content": "Você é um especialista em machine learning. Use apenas o contexto fornecido para responder as perguntas."
+            },
+            {"role": "user", "content": f"Contexto:\n{context}\n\nPergunta:{query}"},
+        ],
+        temperature=0,
+    )
+    return response.choices[0].message.content
+
+def rag(query, top_k=3):
+    retrieved = retrieve(query, top_k)
+    answer = generate_answer(query, retrieved)
+    return answer, retrieved
+
+answer, docs = rag("O que é machine learning?")
+
+print(answer)
+
+for doc, similarity in docs:
+    print(f"={similarity:.3f}: {doc}")
