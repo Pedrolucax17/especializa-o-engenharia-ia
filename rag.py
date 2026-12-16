@@ -73,7 +73,7 @@ def rag(query, top_k=3):
     answer = generate_answer(query, retrieved)
     return answer, retrieved
 
-answer, docs = rag("O que é machine learning?")
+answer, docs = rag("Quais são os tipos de aprendizado com Machine Learning?")
 
 print(answer)
 
