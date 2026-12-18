@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "docling>=2.159.1",
     "groq>=1.7.0",
     "numpy>=2.5.5",
     "qdrant-client>=1.20.1",
