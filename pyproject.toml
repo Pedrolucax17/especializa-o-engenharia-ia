@@ -6,8 +6,10 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "docling>=2.159.1",
+    "fastembed>=0.10.0",
     "groq>=1.7.0",
     "numpy>=2.5.5",
+    "python-dotenv>=1.2.4",
     "qdrant-client>=1.20.1",
     "sentence-transformers>=6.3.0",
 ]
